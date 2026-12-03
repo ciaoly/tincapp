@@ -18,7 +18,8 @@
 #
 # The upstream project builds with autotools; the tinc revision tracked here
 # (see ../.gitmodules) is built by Meson instead, and adds a WebSocket
-# metadata transport backed by wslay. Rather than pull another build system
+# metadata transport backed by wslay, with invite/join carried over it too.
+# Rather than pull another build system
 # into the Android build, the sources are compiled directly: the source lists
 # below mirror what `meson setup -Dcrypto=nolegacy -Dwebsocket=enabled ...`
 # compiles, and src/main/c/tinc-config/config.h carries the feature detection
@@ -54,7 +55,7 @@ endif()
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/wslay.cmake")
 
 # version.c includes version_git.h, which Meson fills in from `git describe`.
-set(TINC_VERSION_STRING "1.1-ws.3" CACHE STRING "Build version reported by tinc")
+set(TINC_VERSION_STRING "1.1-ws.4" CACHE STRING "Build version reported by tinc")
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/version_git.h"
   "#define GIT_DESCRIPTION \"${TINC_VERSION_STRING}\"\n")
 
@@ -73,6 +74,8 @@ set(TINC_COMMON_SOURCES
   "${TINC_SRC}/keys.c"
   "${TINC_SRC}/list.c"
   "${TINC_SRC}/logger.c"
+  # PSK layer shared by tincd's WebSocket transport and `tinc join`
+  "${TINC_SRC}/meta_ws_crypto.c"
   "${TINC_SRC}/names.c"
   "${TINC_SRC}/netutl.c"
   "${TINC_SRC}/pidfile.c"
